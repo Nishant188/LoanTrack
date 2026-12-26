@@ -9,14 +9,14 @@ V1 lets the user add, view, edit, and delete loan details; record completed EMI 
 ## Technology
 
 - Frontend: React, Vite, npm, and Tailwind CSS
-- Backend: Java 21, Spring Boot, and Maven
+- Backend: Java 21, Spring Boot 4.2.1, and Maven Wrapper (Maven 3.10.2)
 - Persistence: Spring Data JPA and PostgreSQL
 - API: REST with JSON
 - Deployment direction: Docker on AWS EC2
 
 Use INR (₹) for monetary values. Display dates as DD-MM-YYYY. Use Java `BigDecimal` for monetary calculations and PostgreSQL `NUMERIC(12,2)` for monetary columns.
 
-Compatible stable dependency versions will be selected and recorded when the applications are initialized. This documentation foundation does not include application code or setup commands that have not yet been verified.
+The backend scaffold is in `backend/`. Its application code currently consists only of the Spring Boot entry point and a database-independent WebMVC smoke test; loan and payment functionality has not been implemented. The frontend has not been initialized.
 
 ## Documentation
 
@@ -25,3 +25,15 @@ Compatible stable dependency versions will be selected and recorded when the app
 - [Technical design](docs/TECHNICAL_DESIGN.md)
 - [Database design](docs/DATABASE_DESIGN.md)
 - [Development plan](docs/DEVELOPMENT_PLAN.md)
+
+## Backend verification
+
+The following commands were verified from the repository root:
+
+```sh
+cd backend && ./mvnw -version
+cd backend && ./mvnw test
+cd backend && ./mvnw package
+```
+
+Running the backend with `./mvnw spring-boot:run` requires PostgreSQL and the datasource environment variables described in the technical design.

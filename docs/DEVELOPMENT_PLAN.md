@@ -2,11 +2,11 @@
 
 ## Scope
 
-Implement only the approved LoanTrack V1: a single-user personal loan tracker with one loan, completed EMI payment records, payment history, and the specified dashboard calculations. This plan does not include application code or scaffolding.
+Implement only the approved LoanTrack V1: a single-user personal loan tracker with one loan, completed EMI payment records, payment history, and the specified dashboard calculations. The backend bootstrap is initialized; product features remain future work.
 
 ## Repository setup
 
-When Git is initialized, use `main` as the initial branch and do not configure a remote yet. Git initialization and commits are separate from creating this documentation foundation.
+Git is initialized on `main`. Git commits and publishing are separate from application initialization.
 
 ## Milestones
 
@@ -16,7 +16,7 @@ Review and maintain the project overview, contributor guidance, product requirem
 
 ### 2. Application initialization
 
-When separately proceeding with application work, initialize the agreed React + Vite + npm + Tailwind CSS frontend and Java 21 + Spring Boot + Maven backend. Select compatible stable versions and record them at initialization. This milestone is future application work, not part of creating this documentation foundation.
+The backend scaffold is initialized under `backend/` with Java 21, Spring Boot 4.2.1, and Maven Wrapper (Maven 3.10.2). It has a database-independent WebMVC test and verified Maven test/package commands. Loan and payment functionality is not implemented. Frontend initialization with React, Vite, npm, and Tailwind CSS remains future work.
 
 ### 3. Persistence
 
@@ -49,4 +49,5 @@ Resolve these before implementing affected behavior:
 1. **Installment-count limit:** Whether another payment is blocked after the completed EMI count reaches total installments.
 2. **Next EMI due date updates:** Whether the stored date changes manually or in some way after a recorded payment; no automatic recurring schedule.
 3. **Loan deletion with payment history:** Whether associated payments are deleted, deletion is blocked, or another handling is chosen.
-4. **Setup-time choices:** Exact compatible stable dependency versions and verified setup/test commands, recorded when the applications are initialized.
+4. **Payment amount and monthly EMI:** Whether a payment must equal the monthly EMI amount.
+5. **Remaining setup choices:** Frontend dependency versions and any setup/test commands not yet verified. Backend versions and verified commands are recorded in the technical design.
