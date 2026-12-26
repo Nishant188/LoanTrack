@@ -8,10 +8,23 @@ Keep the V1 architecture simple and understandable. It supports one user's perso
 
 ### Frontend
 
-- React provides the user interface.
-- Vite provides the frontend development and build tooling.
-- npm manages frontend packages and scripts.
-- Tailwind CSS provides utility-based styling.
+- React 19.3.1 and React DOM 19.3.1 provide the browser UI.
+- Vite 8.4.6 and `@vitejs/plugin-react` 6.4.0 provide frontend development, React refresh, and production builds.
+- npm 11.21.3 manages frontend packages and scripts; `package-lock.json` records the exact dependency tree.
+- Tailwind CSS 4.3.5 is integrated through `@tailwindcss/vite` 4.3.5.
+- Node.js 26.15.1 LTS is the verified runtime. Vite and Tailwind are configured as development dependencies; React and React DOM are runtime dependencies.
+
+The scaffold is under `frontend/`. `src/App.jsx` is a minimal LoanTrack placeholder. It has no product pages, business logic, or API calls. Tailwind is loaded from `src/index.css` and enabled through the Vite plugin. No frontend test runner is included.
+
+Verified frontend commands, run from `frontend/`:
+
+| Command | Result |
+|---|---|
+| `node --version` | `v26.15.1` |
+| `npm --version` | `11.21.3` |
+| `npm ci` | Success |
+| `npm run build` | Success; production assets generated |
+| `npm run dev -- --host 127.0.0.1` | Server started; `curl --fail --silent --show-error http://127.0.0.1:5173/` returned the LoanTrack HTML |
 
 ### Backend
 
@@ -88,7 +101,7 @@ The backend applies the product rules when calculating dashboard values and reco
 
 ## Version policy
 
-The backend is initialized with Java 21, Spring Boot 4.2.1, and Maven Wrapper 3.3.4 using Maven 3.10.2. Spring Boot manages its starters and transitive dependency versions; the resolved versions are recorded above. Frontend versions remain to be recorded when the frontend is initialized.
+The backend is initialized with Java 21, Spring Boot 4.2.1, and Maven Wrapper 3.3.4 using Maven 3.10.2. Spring Boot manages its starters and transitive dependency versions; the resolved versions are recorded above. The frontend uses the exact versions recorded above and its `package-lock.json` for reproducible installs.
 
 ## Open implementation questions
 
@@ -98,4 +111,3 @@ The following implementation details remain open:
 2. **Next EMI due date updates:** Whether the next due date is updated manually or changed in some way after a payment is recorded; no automatic recurring schedule is included.
 3. **Loan deletion with payment history:** How associated payment records are handled when loan details are deleted.
 4. **Payment amount and monthly EMI:** Whether a payment must equal the monthly EMI amount. No equality constraint is included.
-5. **Remaining setup choices:** Frontend versions and any setup/test commands not yet verified.

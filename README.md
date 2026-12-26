@@ -16,7 +16,18 @@ V1 lets the user add, view, edit, and delete loan details; record completed EMI 
 
 Use INR (₹) for monetary values. Display dates as DD-MM-YYYY. Use Java `BigDecimal` for monetary calculations and PostgreSQL `NUMERIC(12,2)` for monetary columns.
 
-The backend scaffold is in `backend/`. Its application code currently consists only of the Spring Boot entry point and a database-independent WebMVC smoke test; loan and payment functionality has not been implemented. The frontend has not been initialized.
+The backend scaffold is in `backend/`. Its application code currently consists only of the Spring Boot entry point and a database-independent WebMVC smoke test; loan and payment functionality has not been implemented. The frontend scaffold is in `frontend/` and contains only a minimal LoanTrack placeholder.
+
+## Frontend setup
+
+The React JavaScript frontend is initialized in `frontend/` with React 19.3.1, Vite 8.4.6, and Tailwind CSS 4.3.5. Install dependencies and build it from the repository root:
+
+```sh
+cd frontend && npm ci
+cd frontend && npm run build
+```
+
+Start the development server with `cd frontend && npm run dev`. The frontend currently contains only a minimal LoanTrack placeholder; no product screens or backend API calls are implemented.
 
 ## Documentation
 

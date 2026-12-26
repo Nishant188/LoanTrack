@@ -16,7 +16,7 @@ Review and maintain the project overview, contributor guidance, product requirem
 
 ### 2. Application initialization
 
-The backend scaffold is initialized under `backend/` with Java 21, Spring Boot 4.2.1, and Maven Wrapper (Maven 3.10.2). It has a database-independent WebMVC test and verified Maven test/package commands. Loan and payment functionality is not implemented. Frontend initialization with React, Vite, npm, and Tailwind CSS remains future work.
+The backend scaffold is initialized under `backend/` with Java 21, Spring Boot 4.2.1, and Maven Wrapper (Maven 3.10.2). It has a database-independent WebMVC test and verified Maven test/package commands. Loan and payment functionality is not implemented. The frontend scaffold is initialized under `frontend/` with React 19.3.1, Vite 8.4.6, and Tailwind CSS 4.3.5. Its clean install, production build, and development server were verified; it contains only a minimal placeholder, with no product screens or API behavior.
 
 ### 3. Persistence
 
@@ -50,4 +50,3 @@ Resolve these before implementing affected behavior:
 2. **Next EMI due date updates:** Whether the stored date changes manually or in some way after a recorded payment; no automatic recurring schedule.
 3. **Loan deletion with payment history:** Whether associated payments are deleted, deletion is blocked, or another handling is chosen.
 4. **Payment amount and monthly EMI:** Whether a payment must equal the monthly EMI amount.
-5. **Remaining setup choices:** Frontend dependency versions and any setup/test commands not yet verified. Backend versions and verified commands are recorded in the technical design.
