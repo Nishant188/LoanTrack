@@ -58,9 +58,11 @@ The generated test dependencies are Spring Boot 4.2.1's focused `spring-boot-sta
 
 ## PostgreSQL configuration
 
-`backend/src/main/resources/application.yml` contains non-secret configuration and reads connection settings from `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, and `SPRING_DATASOURCE_PASSWORD`. Hibernate uses `ddl-auto=validate`; it does not create or update tables. The application has not connected to PostgreSQL. The payment foreign-key deletion behavior remains unresolved, so no database schema has been applied.
+`backend/src/main/resources/application.yml` contains non-secret configuration and reads connection settings from `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, and `SPRING_DATASOURCE_PASSWORD`. Local credentials are kept outside the repository in a private environment file. The local PostgreSQL server is version 16.16; the `loantrack` database and `loantrack_app` user are configured, and the approved schema is applied from `database/schema.sql`. Both tables are owned by `loantrack_app`; loan deletion is restricted while payment records exist.
 
-The initial test uses a WebMVC test slice, which does not start the JPA application context or require PostgreSQL. JPA/database-backed tests and running the full application require PostgreSQL and must wait until it is available.
+Hibernate remains configured with `ddl-auto=validate`; it does not create or update tables. The database-gated `PostgresConnectionIntegrationTest` starts the Spring Boot/JPA context and checks JDBC connectivity, current database, current user, and the configured validation mode. It is enabled only when `LOANTRACK_DB_INTEGRATION=true`; it performs no writes. `pg_dump --schema-only` snapshots taken before and after the integration test matched after normalizing pg_dump's per-run `\restrict` token.
+
+The backend currently has no Loan or Payment entities. Hibernate therefore starts with no mapped loan/payment tables to validate, so this integration verifies database connectivity and application startup but cannot yet compare entity mappings with the existing schema. The existing WebMVC test remains database-independent.
 
 ## Verified backend commands
 
@@ -70,14 +72,14 @@ These commands were executed from `backend/`:
 |---|---|
 | `java -version` | OpenJDK 21.0.13.1 |
 | `./mvnw -version` | Maven Wrapper 3.3.4; Maven 3.10.2; Java 21.0.13.1 |
-| `./mvnw test` | Success; 1 WebMVC slice test, no database connection |
+| `./mvnw test` with datasource variables and integration flag unset | Success; WebMVC test passed and PostgreSQL integration test skipped |
+| `LOANTRACK_DB_INTEGRATION=true ./mvnw -Dtest=PostgresConnectionIntegrationTest test` with private datasource environment loaded | Success; Spring Boot/JPA context started and JDBC assertions passed for PostgreSQL 16.16, database `loantrack`, user `loantrack_app` |
+| `./mvnw spring-boot:run` with private datasource environment loaded | Success; Spring Boot/JPA and Tomcat started on port 8080; process stopped after verification |
 | `./mvnw package` | Success; 1 WebMVC slice test, no database connection |
 | `./mvnw dependency:tree -Dincludes=org.postgresql:postgresql,org.hibernate.orm:hibernate-core,org.junit.jupiter:junit-jupiter,org.mockito:mockito-core` | Success; PostgreSQL JDBC 42.7.15, Hibernate 7.4.18.Final, JUnit Jupiter 6.1.3, Mockito 5.24.0 |
 | `./mvnw dependency:tree -Dincludes=org.springframework.data:spring-data-jpa,org.hibernate.validator:hibernate-validator` | Success; Spring Data JPA 4.2.1 and Hibernate Validator 9.1.6.Final |
 
-The successful test and package commands are database-independent in this scaffold because the only test is the WebMVC slice smoke test. No full JPA context is started.
-
-`./mvnw spring-boot:run` is not verified and requires a running PostgreSQL database plus the datasource environment variables. No database-dependent test command has been run.
+The ordinary test suite remains database-independent: when the integration flag and datasource variables are unset, the WebMVC test runs and the PostgreSQL integration test is skipped. The focused integration test and application startup require the local PostgreSQL service and private datasource environment variables.
 
 ## Data and display conventions
 
@@ -97,6 +99,10 @@ The backend applies the product rules when calculating dashboard values and reco
 - Remaining payable = total repayment amount minus total paid.
 - EMIs paid = count of recorded completed EMI payments.
 - EMIs remaining = total installments minus completed EMI payments.
+- Block recording a payment when the number of completed payments is already equal to total installments. Enforce this in backend application logic.
+- Payment amount may differ from monthly EMI amount; no equality check is applied.
+- Recording a payment does not automatically change the next EMI due date. The user updates that date manually.
+- Block loan deletion when payment history exists. Do not cascade-delete payments; use the restrictive foreign-key rule.
 - A payment deletion requires confirmation and recalculates the dashboard values.
 
 ## Version policy
@@ -105,9 +111,4 @@ The backend is initialized with Java 21, Spring Boot 4.2.1, and Maven Wrapper 3.
 
 ## Open implementation questions
 
-The following implementation details remain open:
-
-1. **Installment-count limit:** Whether payment entry is blocked once recorded EMIs reach the total installment count.
-2. **Next EMI due date updates:** Whether the next due date is updated manually or changed in some way after a payment is recorded; no automatic recurring schedule is included.
-3. **Loan deletion with payment history:** How associated payment records are handled when loan details are deleted.
-4. **Payment amount and monthly EMI:** Whether a payment must equal the monthly EMI amount. No equality constraint is included.
+There are no unresolved V1 implementation questions from the previously listed decisions.
