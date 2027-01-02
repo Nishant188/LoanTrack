@@ -24,11 +24,11 @@ Implement storage for the loan and its associated completed EMI payments using S
 
 ### 4. Loan and payment workflows
 
-Implement the agreed loan add, view, edit, and delete capabilities, completed EMI entry, and payment history through REST APIs using JSON. Apply positive-amount validation and reject payments above remaining payable. Resolve the open loan-deletion and installment-count questions before implementing affected behavior.
+Implement the agreed loan add, view, edit, and delete capabilities, completed EMI entry, and payment history through REST APIs using JSON. Apply positive-amount validation, reject payments above remaining payable, and block recording when the completed payment count is already equal to total installments. Payment amounts may differ from the monthly EMI amount. Update the next EMI due date manually; recording a payment does not change it. Block loan deletion when payment history exists and use `ON DELETE RESTRICT` so payment records are not cascade-deleted.
 
 ### 5. Dashboard
 
-Implement the agreed dashboard values and formulas. Confirm the next-due-date update behavior before implementing any behavior beyond storing and displaying that date. Do not add an automatic EMI calendar.
+Implement the agreed dashboard values and formulas. The user updates the next due date manually; recording a payment does not change it. Do not add an automatic EMI calendar.
 
 ### 6. Deployment
 
@@ -36,7 +36,7 @@ Package the approved application components with Docker and deploy in the agreed
 
 ## Validation and completion
 
-For each milestone, use project-defined checks that exist and have been verified. Keep validation aligned with the requirements: positive monetary amounts, the payment-over-remaining limit, dashboard formulas, and confirmed deletion behavior. Add actual build and test commands after application initialization rather than documenting unverified commands.
+For each milestone, use project-defined checks that exist and have been verified. Keep validation aligned with the requirements: positive monetary amounts, the payment-over-remaining limit, the installment-count limit, dashboard formulas, confirmed payment deletion, and restricted loan deletion when payment history exists. Add actual build and test commands after application initialization rather than documenting unverified commands.
 
 ## Out of scope
 
@@ -44,9 +44,4 @@ Do not add gold or car loans, multiple-loan management, advanced interest calcul
 
 ## Open implementation questions
 
-Resolve these before implementing affected behavior:
-
-1. **Installment-count limit:** Whether another payment is blocked after the completed EMI count reaches total installments.
-2. **Next EMI due date updates:** Whether the stored date changes manually or in some way after a recorded payment; no automatic recurring schedule.
-3. **Loan deletion with payment history:** Whether associated payments are deleted, deletion is blocked, or another handling is chosen.
-4. **Payment amount and monthly EMI:** Whether a payment must equal the monthly EMI amount.
+There are no unresolved V1 implementation questions from the previously listed decisions.

@@ -4,7 +4,7 @@ LoanTrack is a simple, single-user application for tracking one personal loan an
 
 ## V1 scope
 
-V1 lets the user add, view, edit, and delete loan details; record completed EMI payments; and view payment history. Its dashboard summarizes the loan and repayment progress. The application does not manage multiple loans or provide gold or car loan workflows, advanced interest calculations, prepayments, reports, notifications, or an automatic EMI schedule.
+V1 lets the user add, view, edit, and delete loan details; record completed EMI payments; and view payment history. Its dashboard summarizes the loan and repayment progress. Payment entry is blocked when completed payments equal total installments; payment amounts may differ from the monthly EMI. The next EMI due date is changed manually, and loan deletion is blocked while payment history exists. The application does not manage multiple loans or provide gold or car loan workflows, advanced interest calculations, prepayments, reports, notifications, or an automatic EMI schedule.
 
 ## Technology
 

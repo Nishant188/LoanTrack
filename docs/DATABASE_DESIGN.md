@@ -18,7 +18,7 @@ The `loan` table contains the eight approved loan fields and a structural primar
 | `monthly_emi_amount` | `NUMERIC(12,2)` | `NOT NULL`, greater than zero. |
 | `total_installments` | `INTEGER` | `NOT NULL`, at least `1`. |
 | `loan_start_date` | `DATE` | `NOT NULL`. |
-| `next_emi_due_date` | `DATE` | `NOT NULL`; update behavior remains unresolved. |
+| `next_emi_due_date` | `DATE` | `NOT NULL`; updated manually by the user and not automatically changed when a payment is recorded. |
 
 The `loan_id` is a structural key, not an additional user-entered product field.
 
@@ -29,7 +29,7 @@ The `payment` table stores one row per completed EMI.
 | Column | PostgreSQL type | Constraints |
 |---|---|---|
 | `payment_id` | `BIGINT GENERATED ALWAYS AS IDENTITY` | Primary key. |
-| `loan_id` | `SMALLINT` | `NOT NULL`; foreign key to `loan.loan_id`. The foreign-key deletion action remains unresolved. |
+| `loan_id` | `SMALLINT` | `NOT NULL`; foreign key to `loan.loan_id` with `ON DELETE RESTRICT`. |
 | `payment_amount` | `NUMERIC(12,2)` | `NOT NULL`, greater than zero. |
 | `payment_date` | `DATE` | `NOT NULL`. |
 
@@ -37,9 +37,9 @@ Every payment belongs to the loan and represents one completed EMI. There is no 
 
 ## Relationships and deletion behavior
 
-The relationship is one loan to zero or more payment records; each payment references that loan through `payment.loan_id`.
+The relationship is one loan to zero or more payment records; each payment references that loan through `payment.loan_id`. Loan deletion is blocked while payment records exist. The foreign key uses `ON DELETE RESTRICT`; payment history is not cascade-deleted.
 
-The foreign-key relationship is required. Its `ON DELETE` behavior is intentionally not specified because the handling of loan deletion when payment history exists remains an open question. The DDL below marks the foreign-key clause as a placeholder; it must be completed after that behavior is approved.
+The foreign-key relationship and its restrictive deletion behavior are part of the approved schema.
 
 ## Types and validation
 
@@ -49,9 +49,10 @@ The foreign-key relationship is required. Its `ON DELETE` behavior is intentiona
 - `total_installments` must be at least `1`.
 - Reject a payment greater than current remaining payable. This cross-table rule is an application-level responsibility.
 - Editing total repayment must not make remaining payable negative. This cross-table rule is also an application-level responsibility.
-- Whether payment entry is limited by the number of installments remains unresolved; no installment-count constraint is proposed.
-- Whether payment amount must equal monthly EMI remains unresolved; no equality constraint is proposed.
-- The next EMI due date is stored, but its update behavior remains unresolved. No automatic schedule or date-update trigger is proposed.
+- Block recording a payment when the count of completed payment records is already equal to `total_installments`. Enforce this cross-table rule in backend application logic.
+- A payment amount may differ from `monthly_emi_amount`; no equality constraint is applied.
+- The next EMI due date is updated manually. Recording a payment does not automatically change it; no schedule or date-update trigger is used.
+- Reject loan deletion in the application when payment records exist; the foreign key also prevents deletion through `ON DELETE RESTRICT`.
 
 ## Dashboard calculations
 
@@ -63,6 +64,7 @@ Dashboard values are derived from the loan row and its associated payment rows:
 - Remaining payable = total repayment amount minus total paid.
 - EMIs paid = count of payment rows.
 - EMIs remaining = total installments minus the payment-row count.
+- Backend application logic prevents recording another payment when the completed payment count is already equal to total installments.
 
 The application must enforce payment and loan-edit validation so remaining payable does not become negative.
 
@@ -88,9 +90,9 @@ GROUP BY
     l.total_installments;
 ```
 
-## Example DDL for review
+## Applied schema DDL
 
-This DDL is illustrative and has not been executed. The payment-to-loan foreign-key relationship is required, but its deletion action must be approved before the placeholder can be replaced and the DDL finalized.
+This approved schema was applied to the local PostgreSQL 16.16 database `loantrack` from `database/schema.sql`. That script first sets the role to `loantrack_app`; both tables are owned by that application role. The database was verified to contain the two approved tables and no loan or payment rows. The payment foreign key uses the approved restrictive deletion rule.
 
 ```sql
 CREATE TABLE loan (
@@ -117,23 +119,14 @@ CREATE TABLE payment (
     loan_id SMALLINT NOT NULL,
     payment_amount NUMERIC(12, 2) NOT NULL
         CHECK (payment_amount > 0),
-    payment_date DATE NOT NULL
-);
+    payment_date DATE NOT NULL,
 
--- Required relationship; do not finalize or execute until the ON DELETE
--- behavior is approved:
--- ALTER TABLE payment
---     ADD CONSTRAINT fk_payment_loan
---     FOREIGN KEY (loan_id) REFERENCES loan (loan_id)
---     ON DELETE <UNRESOLVED>;
+    CONSTRAINT fk_payment_loan
+        FOREIGN KEY (loan_id) REFERENCES loan (loan_id)
+        ON DELETE RESTRICT
+);
 ```
 
 ## Open implementation questions
 
-The following decisions remain unresolved:
-
-1. **Installment-count limit:** Whether payment entry is blocked once the recorded EMI count reaches total installments.
-2. **Next EMI due date updates:** Whether the date is changed manually or updated in some way after recording a payment. An automatic schedule remains excluded.
-3. **Loan deletion with payment history:** How associated payment records are handled when loan details are deleted; the foreign-key `ON DELETE` action depends on this decision.
-4. **Payment amount and monthly EMI:** Whether a payment must equal the monthly EMI amount. No equality constraint is included.
-5. **Setup-time choices:** Exact compatible stable dependency versions and verified setup/test commands, to be recorded when applications are initialized.
+There are no unresolved database decisions from the previously listed V1 implementation questions.

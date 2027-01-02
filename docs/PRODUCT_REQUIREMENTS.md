@@ -14,6 +14,7 @@ The user can:
 - View a dashboard with loan and repayment progress.
 
 V1 is limited to one personal loan. Multiple-loan management is not included.
+Loan deletion is blocked while any payment records exist; payment history is never cascade-deleted.
 
 ## Loan details
 
@@ -28,7 +29,7 @@ The loan has these fields:
 - Loan start date
 - Next EMI due date
 
-The next EMI due date is stored for the loan. V1 does not generate a recurring EMI calendar or schedule.
+The next EMI due date is stored for the loan and updated manually by the user. Recording a payment does not automatically change this date. V1 does not generate a recurring EMI calendar or schedule.
 
 ## EMI payments
 
@@ -38,6 +39,7 @@ Each payment record represents one completed EMI and is associated with the loan
 - Payment date
 
 Only payments that have actually been completed are recorded. A payment status field and pending, failed, and overdue workflows are not part of V1. Partial payments are not supported.
+The payment amount may differ from the loan's monthly EMI amount.
 
 ## Dashboard and calculations
 
@@ -58,6 +60,8 @@ The dashboard values are recalculated when relevant loan or payment data changes
 - Monetary calculations use Java `BigDecimal`.
 - Monetary database columns use PostgreSQL `NUMERIC(12,2)`.
 - A payment must not exceed the remaining payable amount. Reject a payment that would cause remaining payable to become negative.
+- Block recording a payment when the number of completed payments is already equal to total installments. Enforce this in backend application logic.
+- A payment amount does not have to equal the monthly EMI amount.
 - Display dates in DD-MM-YYYY format.
 
 ## Out of scope
@@ -76,9 +80,4 @@ V1 does not include:
 
 ## Open implementation questions
 
-The following implementation details remain undecided and must not be assumed:
-
-1. **Installment-count limit:** Whether payment entry is blocked once the recorded EMI count reaches the total installments. The separate amount-based overpayment limit is defined.
-2. **Next EMI due date updates:** Whether the date is changed manually or updated in some way after recording a payment. An automatic recurring schedule is excluded.
-3. **Loan deletion with payment history:** Whether deleting a loan also deletes its associated payment records, is blocked, or is handled another way.
-4. **Setup-time choices:** Exact compatible stable dependency versions and verified setup/test commands. These will be recorded when the applications are initialized.
+There are no unresolved V1 implementation questions from the previously listed decisions. Dependency versions and verified setup commands are recorded in the technical design.
